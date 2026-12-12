@@ -6,4 +6,12 @@ public final class Student {
         this.name = name;
         this.plan = plan;
     }
+
+    public String name() {
+        return name;
+    }
+
+    public String plan() {
+        return plan;
+    }
 }
