@@ -1,21 +1,25 @@
 from reservation import Reservation
+from price_calculator import PriceCalculator
+from confirmation_formatter import ConfirmationFormatter
 
 
 class ReservationService:
+    
+
     def __init__(self, course):
         self.course = course
         self.charges = []
         self.rows = []
         self.messages = []
+        self.pricing = PriceCalculator()
+        self.confirmation = ConfirmationFormatter()
 
     def reserve(self, student):
         if self.course.seats <= 0:
             return "FULL"
-        fee = self.course.fee
-        total = fee * 90 // 100 if student.plan == "STUDENT" else fee
+        total = self.pricing.price_for(student, self.course)
         self.charges.append(total)
         self.course.seats -= 1
         self.rows.append(Reservation(student.name, self.course.title, total))
-        price = f"{total // 100},{total % 100:02d} €"
-        self.messages.append(f"{student.name}, {self.course.title} u konfirmua për {price}")
+        self.messages.append(self.confirmation.format(student, self.course, total))
         return "CONFIRMED"
