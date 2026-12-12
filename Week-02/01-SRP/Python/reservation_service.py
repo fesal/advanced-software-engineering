@@ -1,25 +1,51 @@
 from reservation import Reservation
-from price_calculator import PriceCalculator
-from confirmation_formatter import ConfirmationFormatter
+
+class Pricing:
+    def price(self, plan, fee):
+        return fee * 90 // 100 if plan == "STUDENT" else fee
+
+
+class Payment:
+    def __init__(self): 
+        self.charges = []
+
+    def charge(self, total):
+        self.charges.append(total)
+        return True
+class MemoryStore:
+    def __init__(self):
+        self.rows = []
+    def save(self, r): 
+        self.rows.append(r)
+
+class Sms:
+    def __init__(self):
+        self.messages=[]
+    def send(self, r):
+        self.messages.append(f"{r.student}, {r.course} eshte konfirmu per {r.cents // 100}, {r.cents % 100:02d} $ " )
+
 
 
 class ReservationService:
-    
-
     def __init__(self, course):
         self.course = course
-        self.charges = []
-        self.rows = []
-        self.messages = []
-        self.pricing = PriceCalculator()
-        self.confirmation = ConfirmationFormatter()
+        self.pricing, self.store = Pricing(), MemoryStore()
+        self.payment, self.notifier = Payment(), Sms()
+        self.charges, self.rows, self.messages = self.payment.charges, self.store.rows, self.notifier.messages
 
-    def reserve(self, student):
-        if self.course.seats <= 0:
-            return "FULL"
-        total = self.pricing.price_for(student, self.course)
-        self.charges.append(total)
-        self.course.seats -= 1
-        self.rows.append(Reservation(student.name, self.course.title, total))
-        self.messages.append(self.confirmation.format(student, self.course, total))
-        return "CONFIRMED"
+
+def Reserve(self, s):
+    if self.courses.seats <= 0:
+        return "Klasa FULL, ska ven"
+    total = self.pricing.price(s.plan, self.course.fee)
+    if not self.payment.charge(total):
+        return "U REFUZUA"
+    r = Reservation(s.name, self.course.title, total)
+    self.course.seats -= 1
+    self.store(r)
+    self.notifier.send(r)
+    return "U KONFIRMUA"
+
+        
+        
+        
