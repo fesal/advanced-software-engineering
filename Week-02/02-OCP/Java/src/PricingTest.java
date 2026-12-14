@@ -7,6 +7,11 @@ public class PricingTest {
         verify(pricing, "ALUMNI", 10000, 8500);
         verify(pricing, "OTHER", 10000, 10000);
         verify(pricing, "STUDENT", 10001, 9000);
+        verify(pricing, "STAFF", 10000, 7500);
+        verify(pricing, "STAFF", 12345, 9258);
+
+        pricing.register("FREE", new DiscountPlan(100));
+        verify(pricing, "FREE", 10000, 0);
     }
 
     private static void verify(PricingService pricing, String plan, int fee, int expected) {
