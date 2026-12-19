@@ -2,22 +2,69 @@ from pricing_service import PricingService
 from reservation import Reservation
 
 
-class ReservationService:
-    def __init__(self, course):
-        self.course = course
-        self.pricing = PricingService()
+class Seats:
+    def available(self, course):
+        return course.seats > 0
+
+    def take(self, course):
+        course.seats -= 1
+
+
+class Payment:
+    def __init__(self):
         self.charges = []
+        self.accepted = True
+
+    def charge(self, total):
+        if not self.accepted:
+            return False
+        self.charges.append(total)
+        return True
+
+
+class Store:
+    def __init__(self):
         self.rows = []
+
+    def save(self, reservation):
+        self.rows.append(reservation)
+
+
+class SmsNotifier:
+    def __init__(self):
         self.messages = []
 
-    def reserve(self, student):
-        if self.course.seats <= 0:
-            return "FULL"
-        fee = self.course.fee
-        total = self.pricing.price(student.plan, fee)
-        self.charges.append(total)
-        self.course.seats -= 1
-        self.rows.append(Reservation(student.name, self.course.title, total))
+    def send(self, reservation):
+        total = reservation.cents
         price = f"{total // 100},{total % 100:02d} €"
-        self.messages.append(f"{student.name}, {self.course.title} u konfirmua për {price}")
+        self.messages.append(
+            f"{reservation.student}, {reservation.course} u konfirmua për {price}"
+        )
+
+
+class ReservationService:
+    def __init__(self, course, pricing=None):
+        self.course = course
+        self.seats = Seats()
+        self.pricing = PricingService() if pricing is None else pricing
+        self.payment = Payment()
+        self.store = Store()
+        self.notifier = SmsNotifier()
+
+        self.charges = self.payment.charges
+        self.rows = self.store.rows
+        self.messages = self.notifier.messages
+
+    def reserve(self, student):
+        if not self.seats.available(self.course):
+            return "FULL"
+
+        total = self.pricing.price(student.plan, self.course.fee)
+        if not self.payment.charge(total):
+            return "DECLINED"
+
+        reservation = Reservation(student.name, self.course.title, total)
+        self.seats.take(self.course)
+        self.store.save(reservation)
+        self.notifier.send(reservation)
         return "CONFIRMED"
