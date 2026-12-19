@@ -32,13 +32,14 @@ public class DIPPara {
     }
 
     public static void main(String[] args) {
-        ReservationService service = new ReservationService();
+        Card card = new Card();
+        MemoryStore store = new MemoryStore();
+        Sms sms = new Sms();
+        ReservationService service = new ReservationService(configure(), card, store, sms);
         Course course = service.course;
-        Pricing pricing = service.pricing;
-        List<Reservation> rows = service.store.rows;
-        List<String> messages = service.notifier.messages;
-        List<Integer> charges = service.payment.charges;
-
+        List<Reservation> rows = store.rows;
+        List<String> messages = sms.messages;
+        List<Integer> charges = card.charges;
         System.out.println("Java Advanced   100,00 €   1 vend i lirë");
         String first = studentScreen(service);
         check(first.equals("CONFIRMED"), "Rezervimi i Student1");
@@ -49,5 +50,22 @@ public class DIPPara {
         check(charges.equals(List.of(9000)), "Duhet vetëm një pagesë prej 90 €");
         check(rows.equals(List.of(new Reservation("Student1", "Java Advanced", 9000))), "Ruajtja");
         check(messages.equals(List.of("Student1, Java Advanced u konfirmua për 90,00 €")), "SMS");
+
+        testDeclinedPayment();
+    }
+
+    static void testDeclinedPayment() {
+        DeclinedPayment payment = new DeclinedPayment();
+        MemoryStore store = new MemoryStore();
+        Sms sms = new Sms();
+        ReservationService service = new ReservationService(configure(), payment, store, sms);
+
+        String result = studentScreen(service);
+        check(payment.attemptedAmount == 9000, "Shuma e pageses");
+        check(result.equals("DECLINED"), "Pagesa e refuzuar");
+        check(service.course.seats == 1, "Vendi mbetet i lire");
+        check(store.count() == 0, "Pa rezervim");
+        check(sms.messages.isEmpty(), "Pa SMS");
+        System.out.println(result + " - 1 vend i lire, 0 rezervime, 0 SMS");
     }
 }
