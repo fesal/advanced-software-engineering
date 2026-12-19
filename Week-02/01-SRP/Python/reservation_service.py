@@ -1,21 +1,44 @@
 from reservation import Reservation
+from seat_inventory import SeatInventory
+from pricing_policy import PricingPolicy
+from payment_gateway import InMemoryPaymentGateway
+from reservation_store import InMemoryReservationStore
+from notifier import ConfirmationNotifier
 
 
 class ReservationService:
-    def __init__(self, course):
+    # kjo klase vetem e cakton rendin e hapave, punen e bejne klasat tjera
+
+    def __init__(self, course, seats=None, pricing=None, payment=None, store=None, notifier=None):
         self.course = course
-        self.charges = []
-        self.rows = []
-        self.messages = []
+        self.seats = seats or SeatInventory()
+        self.pricing = pricing or PricingPolicy()
+        self.payment = payment or InMemoryPaymentGateway()
+        self.store = store or InMemoryReservationStore()
+        self.notifier = notifier or ConfirmationNotifier()
 
     def reserve(self, student):
-        if self.course.seats <= 0:
+        if not self.seats.available(self.course):
             return "FULL"
-        fee = self.course.fee
-        total = fee * 90 // 100 if student.plan == "STUDENT" else fee
-        self.charges.append(total)
-        self.course.seats -= 1
-        self.rows.append(Reservation(student.name, self.course.title, total))
-        price = f"{total // 100},{total % 100:02d} €"
-        self.messages.append(f"{student.name}, {self.course.title} u konfirmua për {price}")
+        total = self.pricing.price(student.plan, self.course.fee)
+        if not self.payment.charge(total):
+            return "DECLINED"
+
+        r = Reservation(student.name, self.course.title, total)
+        self.seats.take(self.course)
+        self.store.save(r)        # se pari ruhet, pastaj njoftohet
+        self.notifier.send(r)
         return "CONFIRMED"
+
+    # i lame keto qe main.py dhe testi i vjeter te punojne si me pare
+    @property
+    def charges(self):
+        return self.payment.charges
+
+    @property
+    def rows(self):
+        return self.store.rows
+
+    @property
+    def messages(self):
+        return self.notifier.messages
