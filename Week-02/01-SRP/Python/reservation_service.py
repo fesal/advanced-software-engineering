@@ -1,21 +1,53 @@
 from reservation import Reservation
 
 
+class Pricing:
+    def price(self, plan, fee):
+        return fee * 90 // 100 if plan == "STUDENT" else fee
+
+
+class Payment:
+    def __init__(self):
+        self.charges = []
+
+    def charge(self, total):
+        self.charges.append(total)
+        return True
+
+
+class ReservationRepository:
+    def __init__(self):
+        self.rows = []
+
+    def save(self, reservation):
+        self.rows.append(reservation)
+
+
+class Sms:
+    def __init__(self):
+        self.messages = []
+
+    def send(self, r):
+        self.messages.append(
+            f"{r.student}, {r.course} u konfirmua për {r.cents // 100},{r.cents % 100:02d} €"
+        )
+
+
 class ReservationService:
     def __init__(self, course):
         self.course = course
-        self.charges = []
-        self.rows = []
-        self.messages = []
+        self.pricing, self.store = Pricing(), ReservationRepository()
+        self.payment, self.notifier = Payment(), Sms()
+        self.charges, self.rows, self.messages = self.payment.charges, self.store.rows, self.notifier.messages
 
-    def reserve(self, student):
+    def reserve(self, s):
         if self.course.seats <= 0:
             return "FULL"
-        fee = self.course.fee
-        total = fee * 90 // 100 if student.plan == "STUDENT" else fee
-        self.charges.append(total)
+        total = self.pricing.price(s.plan, self.course.fee)
+        if not self.payment.charge(total):
+            return "REJECTED"
+        r = Reservation(s.name, self.course.title, total)
         self.course.seats -= 1
-        self.rows.append(Reservation(student.name, self.course.title, total))
-        price = f"{total // 100},{total % 100:02d} €"
-        self.messages.append(f"{student.name}, {self.course.title} u konfirmua për {price}")
+        self.store.save(r)
+        self.notifier.send(r)
         return "CONFIRMED"
