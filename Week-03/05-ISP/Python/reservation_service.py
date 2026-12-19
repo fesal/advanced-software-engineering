@@ -1,4 +1,5 @@
-from portal import Portal
+from booking import Booking
+from administration import Administration
 from course import Course
 from memory_store import MemoryStore
 from payment_port import PaymentPort
@@ -8,7 +9,8 @@ from seats import Seats
 from sms import Sms
 
 
-class ReservationService(Portal):
+# i implementon te dy interface-at, kursi mbetet nje
+class ReservationService(Booking, Administration):
     def __init__(self, payment: PaymentPort):
         self.payment = payment
         self.course = Course()
