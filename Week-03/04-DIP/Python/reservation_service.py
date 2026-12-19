@@ -1,23 +1,21 @@
 from booking import Booking
 from administration import Administration
-from course import Course
-from memory_store import MemoryStore
-from card import Card
-from pricing import Pricing
+from payment_port import PaymentPort
+from store import Store
+from notifier import Notifier
 from reservation import Reservation
-from seats import Seats
-from sms import Sms
 
 
 class ReservationService(Booking, Administration):
-    def __init__(self):
-        self.payment = Card()
-        self.course = Course()
-        self.pricing = Pricing()
-        self.seats = Seats()
-        self.store = MemoryStore()
-        self.notifier = Sms()
-
+    def __init__(self, payment: PaymentPort, store: Store, notifier: Notifier,
+                 pricing, seats, course):
+        self.payment = payment
+        self.store = store
+        self.notifier = notifier
+        self.pricing = pricing
+        self.seats = seats
+        self.course = course
+        
     def reserve(self, student):
         if not self.seats.available(self.course):
             return "FULL"

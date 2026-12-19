@@ -1,4 +1,7 @@
-class MemoryStore:
+from store import Store
+
+
+class MemoryStore(Store):
     def __init__(self):
         self.rows = []
 

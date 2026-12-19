@@ -1,4 +1,7 @@
-class Sms:
+from notifier import Notifier
+
+
+class Sms(Notifier):
     def __init__(self):
         self.messages = []
 
