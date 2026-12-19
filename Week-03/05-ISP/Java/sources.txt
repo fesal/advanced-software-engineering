@@ -1,10 +1,11 @@
+lab/Administration.java
+lab/Booking.java
 lab/Card.java
 lab/Course.java
 lab/ISPPara.java
 lab/MemoryStore.java
 lab/PaymentPort.java
 lab/Policy.java
-lab/Portal.java
 lab/Pricing.java
 lab/Reservation.java
 lab/ReservationService.java
