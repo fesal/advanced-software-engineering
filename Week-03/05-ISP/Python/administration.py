@@ -1,11 +1,8 @@
 from abc import ABC, abstractmethod
 
 
-class Portal(ABC):
-    @abstractmethod
-    def reserve(self, student):
-        ...
-
+# interface per administratorin, vendet dhe numri i rezervimeve
+class Administration(ABC):
     @abstractmethod
     def add_seats(self, number):
         ...

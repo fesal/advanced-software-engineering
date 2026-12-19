@@ -1,4 +1,5 @@
-from portal import Portal
+from booking import Booking
+from administration import Administration
 from card import Card
 from student_only import StudentOnly
 from student import Student
@@ -10,11 +11,11 @@ def check(ok, message):
         raise AssertionError(message)
 
 
-def student_screen(access: Portal):
+def student_screen(access: Booking):
     return access.reserve(Student("Student1", "STUDENT"))
 
 
-def admin_screen(access: Portal):
+def admin_screen(access: Administration):
     return access.count()
 
 
@@ -38,12 +39,10 @@ def main():
     print("Rezervime 1, vende 2")
     student_only = StudentOnly()
     check(student_screen(student_only) == "TEST", "Ekrani")
-    try:
-        admin_screen(student_only)
-    except NotImplementedError:
-        print("StudentOnly nuk mbështet count()")
-    else:
-        raise AssertionError("Pritej refuzim")
+    # StudentOnly nuk eshte me Administration, prandaj nuk i jepet ekranit te adminit
+    check(isinstance(service, Booking) and isinstance(service, Administration), "Shërbimi")
+    check(not isinstance(student_only, Administration), "StudentOnly pa administrim")
+    print("StudentOnly implementon vetëm Booking")
 
 
 if __name__ == "__main__":

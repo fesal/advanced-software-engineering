@@ -1,12 +1,7 @@
-from portal import Portal
+from booking import Booking
 
 
-class StudentOnly(Portal):
+# objekt testi per ekranin e studentit, i duhet vetem reserve()
+class StudentOnly(Booking):
     def reserve(self, student):
         return "TEST"
-
-    def add_seats(self, number):
-        raise NotImplementedError()
-
-    def count(self):
-        raise NotImplementedError()
