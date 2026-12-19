@@ -12,4 +12,4 @@ Në Java shtoni në sources.txt skedarët e rinj dhe hiqni emrat e skedarëve t�
 
 Student1 paguan 9 000 centë për vendin e fundit. Student2 merr FULL. Pagesat dhe njoftimet simulohen në memorie.
 
-Ekrani i studentit kthen TEST. Demonstrimi trajton përjashtimin e qëllimshëm kur ekrani administrativ merr objektin StudentOnly.
+Ndërfaqja Booking përmban vetëm rezervimin, ndërsa Administration përmban menaxhimin e vendeve dhe numërimin e rezervimeve. StudentScreen përdor Booking dhe AdminScreen përdor Administration. StudentOnly zbaton vetëm Booking, prandaj mund të përdoret nga ekrani i studentit pa pasur metoda administrative të pambështetura.

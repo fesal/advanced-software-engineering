@@ -2,7 +2,7 @@ package lab;
 
 import static lab.ISPPara.configure;
 
-class ReservationService implements Portal {
+class ReservationService implements Booking, Administration {
     final Course course = new Course();
     final Seats seats = new Seats();
     final Pricing pricing = configure();

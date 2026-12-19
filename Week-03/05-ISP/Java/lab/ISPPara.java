@@ -23,14 +23,6 @@ public class ISPPara {
         return p;
     }
 
-    static String studentScreen(Portal access) {
-        return access.reserve(Student1);
-    }
-
-    static int adminScreen(Portal access) {
-        return access.count();
-    }
-
     public static void main(String[] args) {
         Card card = new Card();
         ReservationService service = new ReservationService(card);
@@ -41,7 +33,8 @@ public class ISPPara {
         List<Integer> charges = card.charges;
 
         System.out.println("Java Advanced   100,00 €   1 vend i lirë");
-        String first = studentScreen(service);
+        StudentScreen studentScreen = new StudentScreen(service, Student1);
+        String first = studentScreen.reserve();
         check(first.equals("CONFIRMED"), "Rezervimi i Student1");
         System.out.println(first + "   " + messages.get(0));
         String second = service.reserve(new Student("Student2", "STANDARD"));
@@ -51,17 +44,14 @@ public class ISPPara {
         check(rows.equals(List.of(new Reservation("Student1", "Java Advanced", 9000))), "Ruajtja");
         check(messages.equals(List.of("Student1, Java Advanced u konfirmua për 90,00 €")), "SMS");
 
-        check(adminScreen(service) == 1, "Raporti i administratorit");
-        service.addSeats(2);
+        AdminScreen adminScreen = new AdminScreen(service);
+        check(adminScreen.count() == 1, "Raporti i administratorit");
+        adminScreen.addSeats(2);
         check(course.seats == 2, "Shtimi i vendeve");
         System.out.println("Administratori sheh 1 rezervim dhe shton 2 vende.");
-        Portal studentOnly = new StudentOnly();
-        check(studentScreen(studentOnly).equals("TEST"), "Prova e ekranit");
-        try {
-            adminScreen(studentOnly);
-            throw new AssertionError("Pritej gabim");
-        } catch (UnsupportedOperationException expected) {
-            System.out.println("Portal premton count(), por objekti provues nuk e mbështet.");
-        }
+        StudentOnly studentOnly = new StudentOnly();
+        StudentScreen testScreen = new StudentScreen(studentOnly, Student1);
+        check(testScreen.reserve().equals("TEST"), "Prova e ekranit të studentit");
+        System.out.println("StudentOnly përdor vetëm Booking. Ekrani administrativ kërkon Administration.");
     }
 }
