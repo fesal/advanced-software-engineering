@@ -4,5 +4,5 @@ from abc import ABC, abstractmethod
 class PaymentPort(ABC):
     @abstractmethod
     def charge(self, cents: int) -> bool:
-        """Në këtë simulim çdo shumë pozitive pranohet."""
+        """Pranon çdo shumë pozitive në centë dhe refuzon zero e vlerat negative."""
         ...
