@@ -23,11 +23,11 @@ public class ISPPara {
         return p;
     }
 
-    static String studentScreen(Portal access) {
+    static String studentScreen(Booking access) {
         return access.reserve(Student1);
     }
 
-    static int adminScreen(Portal access) {
+    static int adminScreen(Administration access) {
         return access.count();
     }
 
@@ -55,13 +55,11 @@ public class ISPPara {
         service.addSeats(2);
         check(course.seats == 2, "Shtimi i vendeve");
         System.out.println("Administratori sheh 1 rezervim dhe shton 2 vende.");
-        Portal studentOnly = new StudentOnly();
+        Booking studentOnly = new StudentOnly();
         check(studentScreen(studentOnly).equals("TEST"), "Prova e ekranit");
-        try {
-            adminScreen(studentOnly);
-            throw new AssertionError("Pritej gabim");
-        } catch (UnsupportedOperationException expected) {
-            System.out.println("Portal premton count(), por objekti provues nuk e mbështet.");
-        }
+        check(!Administration.class.isAssignableFrom(StudentOnly.class),
+            "Objekti student-only nuk duhet të implementojë administrimin");
+        System.out.println("Ekrani i studentit përdor vetëm Booking.");
+        // adminScreen(studentOnly); // Gabim kompajlimi: StudentOnly nuk është Administration.
     }
 }
