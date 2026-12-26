@@ -8,6 +8,8 @@ class AppConfig:
     sms_enabled: bool = True
 
 
+_instance = AppConfig()
+
+
 def get_instance():
-    # TODO 2a: ruaj të njëjtën instancë.
-    return AppConfig()
+    return _instance
