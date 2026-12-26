@@ -27,6 +27,15 @@ public final class Reservation {
 
         public Reservation build() {
             // TODO 1: kontrollo të gjitha kushtet përpara krijimit.
+            if(blank(student) || blank(course)){
+                throw new IllegalArgumentException();
+            }
+            if (mail && blank(email)) {
+                 throw new IllegalArgumentException();
+             }
+            if (sms && blank(phone)) {
+                 throw new IllegalArgumentException();
+            }
             return new Reservation(this);
         }
     }
