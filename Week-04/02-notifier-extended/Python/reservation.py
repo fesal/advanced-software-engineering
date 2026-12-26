@@ -1,6 +1,10 @@
 from dataclasses import dataclass
 
 
+def blank(value):
+    return value is None or not value.strip()
+
+
 @dataclass(frozen=True)
 class Reservation:
     student: str
@@ -40,7 +44,15 @@ class Builder:
         return self
 
     def build(self):
-        # TODO 1: kontrollo fushat dhe kanalet. Përdor ValueError.
+        if blank(self.student) or blank(self.course):
+            raise ValueError("duhet studenti dhe kursi")
+        if not self.mail and not self.sms:
+            raise ValueError("Te pakten nje kanal duhet mu perdor")
+        if self.mail and blank(self._email):
+            raise ValueError("email eshte enabled por adresa po mungon")
+        if self.sms and blank(self._phone):
+            raise ValueError("Sms eshte enabled por telefoni mungon")
+
         return Reservation(self.student.strip(), self.course.strip(),
                            self._email, self._phone, self.mail,
                            self.sms, self._priority)
