@@ -12,4 +12,4 @@ Në Java shtoni në sources.txt skedarët e rinj dhe hiqni emrat e skedarëve t�
 
 Student1 paguan 9 000 centë për vendin e fundit. Student2 merr FULL. Pagesat dhe njoftimet simulohen në memorie.
 
-Ekrani i studentit kthen TEST. Demonstrimi trajton përjashtimin e qëllimshëm kur ekrani administrativ merr objektin StudentOnly.
+Pas ndarjes së ndërfaqeve, ekrani i studentit përdor `Booking`, ndërsa administratori përdor `Administration`. `StudentOnly` kthen `TEST` dhe implementon vetëm `Booking`; kompajleri refuzon kalimin e tij te `adminScreen`.
