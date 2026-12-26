@@ -8,5 +8,8 @@ class TimingNotifier(Notifier):
         self.nanos = []
 
     def send(self, to, msg):
-        # TODO 5: mat edhe dështimet në nanosekonda.
-        self.next.send(to, msg)
+        start = perf_counter_ns()
+        try:
+            self.next.send(to, msg)
+        finally:
+            self.nanos.append(perf_counter_ns() - start)

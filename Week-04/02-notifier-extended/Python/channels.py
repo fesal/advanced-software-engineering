@@ -15,5 +15,16 @@ class Channels:
             return False
 
     def send(self, r):
-        # TODO 6: trajto kanalet veçmas.
-        return "TODO"
+        requested = 0
+        sent = 0
+        if r.mail:
+            requested += 1
+            if self.config.email_enabled and self.attempt(self.email, r.email, r.course):
+                sent += 1
+        if r.sms:
+            requested += 1
+            if self.config.sms_enabled and self.attempt(self.sms, r.phone, r.course):
+                sent += 1
+        if sent == 0:
+            return "SAVED_UNSENT"
+        return "CONFIRMED" if sent == requested else "PARTIAL"
