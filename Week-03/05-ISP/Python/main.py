@@ -1,4 +1,5 @@
-from portal import Portal
+from administration import Administration
+from booking import Booking
 from card import Card
 from student_only import StudentOnly
 from student import Student
@@ -10,11 +11,11 @@ def check(ok, message):
         raise AssertionError(message)
 
 
-def student_screen(access: Portal):
+def student_screen(access: Booking):
     return access.reserve(Student("Student1", "STUDENT"))
 
 
-def admin_screen(access: Portal):
+def admin_screen(access: Administration):
     return access.count()
 
 
@@ -36,14 +37,9 @@ def main():
     service.add_seats(2)
     check(course.seats == 2, "Kapaciteti i ri")
     print("Rezervime 1, vende 2")
-    student_only = StudentOnly()
-    check(student_screen(student_only) == "TEST", "Ekrani")
-    try:
-        admin_screen(student_only)
-    except NotImplementedError:
-        print("StudentOnly nuk mbështet count()")
-    else:
-        raise AssertionError("Pritej refuzim")
+    result = student_screen(StudentOnly())
+    check(result == "TEST", "Ekrani")
+    print("Ekrani i studentit", result)
 
 
 if __name__ == "__main__":

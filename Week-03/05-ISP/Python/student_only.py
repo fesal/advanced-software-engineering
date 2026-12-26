@@ -1,12 +1,6 @@
-from portal import Portal
+from booking import Booking
 
 
-class StudentOnly(Portal):
+class StudentOnly(Booking):
     def reserve(self, student):
         return "TEST"
-
-    def add_seats(self, number):
-        raise NotImplementedError()
-
-    def count(self):
-        raise NotImplementedError()
