@@ -26,7 +26,18 @@ public final class Reservation {
         private boolean blank(String s) { return s == null || s.isBlank(); }
 
         public Reservation build() {
-            // TODO 1: kontrollo të gjitha kushtet përpara krijimit.
+            if (blank(student) || blank(course)) {
+                throw new IllegalArgumentException("Studenti ose kursi mungon");
+            }
+            if (!mail && !sms) {
+                throw new IllegalArgumentException("Duhet së paku një kanal");
+            }
+            if (mail && blank(email)) {
+                throw new IllegalArgumentException("Emaili mungon");
+            }
+            if (sms && blank(phone)) {
+                throw new IllegalArgumentException("Telefoni mungon");
+            }
             return new Reservation(this);
         }
     }
