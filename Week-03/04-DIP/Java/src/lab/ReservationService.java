@@ -1,14 +1,28 @@
 package lab;
 
-import static lab.DIPPara.configure;
+import java.util.Objects;
 
 class ReservationService implements Booking, Administration {
-    final Course course = new Course();
+    final Course course;
     final Seats seats = new Seats();
-    final Pricing pricing = configure();
-    final MemoryStore store = new MemoryStore();
-    final Sms notifier = new Sms();
-    final Card payment = new Card();
+    final Pricing pricing;
+    final ReservationStore store;
+    final Notifier notifier;
+    final PaymentPort payment;
+
+    ReservationService(
+        Course course,
+        Pricing pricing,
+        ReservationStore store,
+        Notifier notifier,
+        PaymentPort payment
+    ) {
+        this.course = Objects.requireNonNull(course, "course");
+        this.pricing = Objects.requireNonNull(pricing, "pricing");
+        this.store = Objects.requireNonNull(store, "store");
+        this.notifier = Objects.requireNonNull(notifier, "notifier");
+        this.payment = Objects.requireNonNull(payment, "payment");
+    }
 
     public String reserve(Student s) {
         if (!seats.available(course)) return "FULL";
