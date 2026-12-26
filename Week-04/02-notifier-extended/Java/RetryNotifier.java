@@ -10,8 +10,13 @@ public class RetryNotifier implements Notifier {
     }
 
     public void send(String to, String msg) {
-        // TODO 2b: përdor limit duke ruajtur sjelljen e vjetër.
-        try { next.send(to, msg); }
-        catch (TemporaryFailure e) { next.send(to, msg); }
+        for (int retry = 0; ; retry++) {
+            try {
+                next.send(to, msg);
+                return;
+            } catch (TemporaryFailure e) {
+                if (retry >= limit) throw e;
+            }
+        }
     }
 }
