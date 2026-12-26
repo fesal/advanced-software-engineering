@@ -7,5 +7,7 @@ class RetryNotifier(Notifier):
         self.next = next_notifier
 
     def send(self, to: str, msg: str) -> None:
-        # TODO 2. Riprovo vetëm një herë pas TemporaryFailure.
-        self.next.send(to, msg)
+        try:
+            self.next.send(to, msg)
+        except TemporaryFailure:
+            self.next.send(to, msg)
