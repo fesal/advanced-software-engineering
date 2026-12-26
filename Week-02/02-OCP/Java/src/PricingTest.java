@@ -7,6 +7,8 @@ public class PricingTest {
         verify(pricing, "ALUMNI", 10000, 8500);
         verify(pricing, "OTHER", 10000, 10000);
         verify(pricing, "STUDENT", 10001, 9000);
+        verify(pricing, "STAFF", 10000, 7500);
+        verify(pricing, "STAFF", 12345, 9258);
     }
 
     private static void verify(PricingService pricing, String plan, int fee, int expected) {
