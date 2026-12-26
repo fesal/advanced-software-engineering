@@ -40,7 +40,16 @@ class Builder:
         return self
 
     def build(self):
-        # TODO 1: kontrollo fushat dhe kanalet. Përdor ValueError.
+        if self.student is None or not self.student.strip():
+            raise ValueError("Emri i studentit mungon")
+        if self.course is None or not self.course.strip():
+            raise ValueError("Kursi mungon")
+        if not self.mail and not self.sms:
+            raise ValueError("Duhet të paktën një kanal aktiv")
+        if self.mail and (self._email is None or not self._email.strip()):
+            raise ValueError("Emaili kërkon adresë")
+        if self.sms and (self._phone is None or not self._phone.strip()):
+            raise ValueError("SMS kërkon telefon")
         return Reservation(self.student.strip(), self.course.strip(),
                            self._email, self._phone, self.mail,
                            self.sms, self._priority)
