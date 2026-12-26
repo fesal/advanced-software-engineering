@@ -26,7 +26,13 @@ public final class Reservation {
         private boolean blank(String s) { return s == null || s.isBlank(); }
 
         public Reservation build() {
-            // TODO 1: kontrollo të gjitha kushtet përpara krijimit.
+            if (blank(student) || blank(course)) throw new IllegalArgumentException();
+            if (blank(email) || !email.contains("@")) throw new IllegalArgumentException();
+            if (blank(phone) || !phone.matches("\\d{10}")) throw new IllegalArgumentException();
+            if (sms && blank(phone)) throw new IllegalArgumentException();
+            if (mail && blank(email)) throw new IllegalArgumentException();
+            if (priority && (blank(email) || blank(phone))) throw new IllegalArgumentException();
+            
             return new Reservation(this);
         }
     }
