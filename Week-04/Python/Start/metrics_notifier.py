@@ -8,5 +8,6 @@ class MetricsNotifier(Notifier):
         self.successes = 0
 
     def send(self, to: str, msg: str) -> None:
-        # TODO 1. Numëro thirrjet dhe sukseset.
+        self.calls += 1
         self.next.send(to, msg)
+        self.successes += 1
