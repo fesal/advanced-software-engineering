@@ -36,8 +36,14 @@ public class BookingFacade {
     }
 
     public String reserve(Reservation r) {
-        // TODO 4: koordino rastin pa përsëritur pagesën.
+        if (r.course == null || !r.course.equals(course.title)) {
+            throw new IllegalArgumentException("Kurs i panjohur");
+        }
+        if (repo.contains(r)) return "ALREADY_BOOKED";
+        if (!course.available()) return "FULL";
+        if (!payment.pay()) return "PAYMENT_DECLINED";
         repo.save(r);
+        course.take();
         return notifyStudent(r);
     }
 
