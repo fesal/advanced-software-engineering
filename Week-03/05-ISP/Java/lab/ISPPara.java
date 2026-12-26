@@ -27,7 +27,15 @@ public class ISPPara {
         return access.reserve(Student1);
     }
 
+    static String studentScreen(ReservationService access) {
+        return access.reserve(Student1);
+    }
+
     static int adminScreen(Portal access) {
+        return access.count();
+    }
+
+    static int adminScreen(ReservationService access) {
         return access.count();
     }
 
