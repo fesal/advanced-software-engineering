@@ -32,12 +32,15 @@ public class DIPPara {
     }
 
     public static void main(String[] args) {
-        ReservationService service = new ReservationService();
-        Course course = service.course;
-        Pricing pricing = service.pricing;
-        List<Reservation> rows = service.store.rows;
-        List<String> messages = service.notifier.messages;
-        List<Integer> charges = service.payment.charges;
+        Course course = new Course();
+        MemoryStore db = new MemoryStore();
+        Sms sms = new Sms();
+        Card card = new Card();
+        ReservationService service = new ReservationService(
+            course, configure(), db, sms, card);
+        List<Reservation> rows = db.rows;
+        List<String> messages = sms.messages;
+        List<Integer> charges = card.charges;
 
         System.out.println("Java Advanced   100,00 €   1 vend i lirë");
         String first = studentScreen(service);
@@ -49,5 +52,34 @@ public class DIPPara {
         check(charges.equals(List.of(9000)), "Duhet vetëm një pagesë prej 90 €");
         check(rows.equals(List.of(new Reservation("Student1", "Java Advanced", 9000))), "Ruajtja");
         check(messages.equals(List.of("Student1, Java Advanced u konfirmua për 90,00 €")), "SMS");
+        check(adminScreen(service) == 1, "Raporti i administratorit");
+
+        // Refuzim i kontrolluar: ofruesi regjistron shumën dhe e refuzon pagesën e vlefshme.
+        Course fresh = new Course();
+        MemoryStore testDb = new MemoryStore();
+        Email email = new Email();
+        List<Integer> calls = new ArrayList<>();
+        PaymentPort reject = cents -> {
+            calls.add(cents);
+            return false;
+        };
+        ReservationService test = new ReservationService(
+            fresh, configure(), testDb, email, reject);
+        String status = test.reserve(Student1);
+        System.out.println("Student1 me ofrues që refuzon   " + status + "   vende të lira " + fresh.seats);
+        check(status.equals("DECLINED"), "Statusi pas refuzimit");
+        check(calls.equals(List.of(9000)), "Ofruesi thirret një herë me 9000");
+        check(fresh.seats == 1 && testDb.count() == 0 && email.messages.isEmpty(),
+            "Pas refuzimit: vendi i lirë, pa rezervim, pa njoftim");
+
+        // Riprovim me kartë që pranon dhe me njoftues email, mbi të njëjtin kurs dhe regjistër.
+        ReservationService retry = new ReservationService(
+            fresh, configure(), testDb, email, new Card());
+        check(retry.reserve(Student1).equals("CONFIRMED"), "Konfirmimi");
+        System.out.println("Student1 me kartë, email   CONFIRMED   " + email.messages.get(0));
+        check(fresh.seats == 0 && testDb.count() == 1, "Vendi i fundit dhe një rezervim");
+        check(email.messages.size() == 1
+            && email.messages.get(0).contains("Student1")
+            && email.messages.get(0).contains("Java Advanced"), "Emaili");
     }
 }

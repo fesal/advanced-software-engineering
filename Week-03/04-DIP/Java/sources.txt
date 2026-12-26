@@ -3,12 +3,15 @@ lab/Booking.java
 lab/Card.java
 lab/Course.java
 lab/DIPPara.java
+lab/Email.java
 lab/MemoryStore.java
+lab/Notifier.java
 lab/PaymentPort.java
 lab/Policy.java
 lab/Pricing.java
 lab/Reservation.java
 lab/ReservationService.java
+lab/ReservationStore.java
 lab/Seats.java
 lab/Sms.java
 lab/Student.java
