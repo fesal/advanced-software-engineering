@@ -31,13 +31,21 @@ public class DIPPara {
         return access.count();
     }
 
+    static final class DecliningPayment implements PaymentPort {
+        public boolean charge(int cents) {
+            return false;
+        }
+    }
+
     public static void main(String[] args) {
-        ReservationService service = new ReservationService();
+        Card payment = new Card();
+        MemoryStore store = new MemoryStore();
+        Sms notifier = new Sms();
+        ReservationService service = new ReservationService(payment, store, notifier);
         Course course = service.course;
-        Pricing pricing = service.pricing;
-        List<Reservation> rows = service.store.rows;
-        List<String> messages = service.notifier.messages;
-        List<Integer> charges = service.payment.charges;
+        List<Reservation> rows = store.rows;
+        List<String> messages = notifier.messages;
+        List<Integer> charges = payment.charges;
 
         System.out.println("Java Advanced   100,00 €   1 vend i lirë");
         String first = studentScreen(service);
@@ -49,5 +57,13 @@ public class DIPPara {
         check(charges.equals(List.of(9000)), "Duhet vetëm një pagesë prej 90 €");
         check(rows.equals(List.of(new Reservation("Student1", "Java Advanced", 9000))), "Ruajtja");
         check(messages.equals(List.of("Student1, Java Advanced u konfirmua për 90,00 €")), "SMS");
+
+        MemoryStore declinedStore = new MemoryStore();
+        Sms declinedSms = new Sms();
+        ReservationService declined = new ReservationService(new DecliningPayment(), declinedStore, declinedSms);
+        String declinedResult = declined.reserve(Student1);
+        System.out.println("Pagesë e refuzuar   " + declinedResult + "   vende të lira " + declined.course.seats);
+        check(declinedResult.equals("DECLINED") && declined.course.seats == 1
+            && declinedStore.count() == 0 && declinedSms.messages.isEmpty(), "Refuzimi i simuluar");
     }
 }
