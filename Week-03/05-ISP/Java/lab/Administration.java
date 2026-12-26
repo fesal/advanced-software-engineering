@@ -1,7 +1,6 @@
 package lab;
 
-interface Portal {
-    String reserve(Student student);
+interface Administration {
     void addSeats(int number);
     int count();
 }
