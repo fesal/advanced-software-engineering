@@ -7,6 +7,7 @@ public class MetricsNotifier implements Notifier {
     @Override
     public void send(String to, String msg) {
         // TODO 1. Numëro thirrjet dhe sukseset.
+        calls++;
         next.send(to, msg);
     }
 }
