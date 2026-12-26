@@ -36,8 +36,16 @@ public class BookingFacade {
     }
 
     public String reserve(Reservation r) {
-        // TODO 4: koordino rastin pa përsëritur pagesën.
+        if (!r.course.equals(course.title)) {
+            throw new IllegalArgumentException("Kurs i panjohur: " + r.course);
+        }
+        // Dublikata kontrollohet para kapacitetit, që të dallohet edhe kur kursi është plot.
+        if (repo.contains(r)) return "ALREADY_BOOKED";
+        if (!course.available()) return "FULL";
+        if (!payment.pay()) return "PAYMENT_DECLINED";
+
         repo.save(r);
+        course.take();
         return notifyStudent(r);
     }
 

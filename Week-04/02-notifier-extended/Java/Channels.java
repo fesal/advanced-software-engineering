@@ -18,7 +18,18 @@ public class Channels {
     }
 
     public String send(Reservation r) {
-        // TODO 6: trajto secilin kanal veçmas.
-        return "TODO";
+        int requested = 0;
+        int sent = 0;
+        // Një kanal i kërkuar por i çaktivizuar globalisht quhet i padërguar.
+        if (r.mail) {
+            requested++;
+            if (config.emailEnabled && attempt(email, r.email, r.course)) sent++;
+        }
+        if (r.sms) {
+            requested++;
+            if (config.smsEnabled && attempt(sms, r.phone, r.course)) sent++;
+        }
+        if (sent == requested) return "CONFIRMED";
+        return sent == 0 ? "SAVED_UNSENT" : "PARTIAL";
     }
 }
