@@ -32,12 +32,16 @@ public class DIPPara {
     }
 
     public static void main(String[] args) {
-        ReservationService service = new ReservationService();
+        // ketu zgjidhen klasat konkrete, jo te sherbimi
+        Card card = new Card();
+        MemoryStore store = new MemoryStore();
+        Sms sms = new Sms();
+        ReservationService service = new ReservationService(card, store, sms);
+
         Course course = service.course;
-        Pricing pricing = service.pricing;
-        List<Reservation> rows = service.store.rows;
-        List<String> messages = service.notifier.messages;
-        List<Integer> charges = service.payment.charges;
+        List<Reservation> rows = store.rows;
+        List<String> messages = sms.messages;
+        List<Integer> charges = card.charges;
 
         System.out.println("Java Advanced   100,00 €   1 vend i lirë");
         String first = studentScreen(service);
@@ -49,5 +53,38 @@ public class DIPPara {
         check(charges.equals(List.of(9000)), "Duhet vetëm një pagesë prej 90 €");
         check(rows.equals(List.of(new Reservation("Student1", "Java Advanced", 9000))), "Ruajtja");
         check(messages.equals(List.of("Student1, Java Advanced u konfirmua për 90,00 €")), "SMS");
+        check(adminScreen(service) == 1, "Raporti");
+
+        checkDeclined();
+        checkEmail();
+    }
+
+    // e njejta shume prej 90 €, por kesaj here pagesa refuzohet
+    static void checkDeclined() {
+        List<Integer> attempts = new ArrayList<>();
+        PaymentPort declining = cents -> {
+            attempts.add(cents);
+            return false;
+        };
+        MemoryStore store = new MemoryStore();
+        Sms sms = new Sms();
+        ReservationService service = new ReservationService(declining, store, sms);
+
+        String result = studentScreen(service);
+        System.out.println("Pagesa e refuzuar   " + result + "   vende të lira " + service.course.seats);
+        check(result.equals("DECLINED") && attempts.equals(List.of(9000)), "Refuzimi");
+        check(service.course.seats == 1 && store.count() == 0 && sms.messages.isEmpty(),
+            "Pas refuzimit nuk ndryshon asgjë");
+    }
+
+    // njoftimi me email, ReservationService mbetet i njejti
+    static void checkEmail() {
+        EmailNotifier email = new EmailNotifier();
+        ReservationService service = new ReservationService(new Card(), new MemoryStore(), email);
+
+        String result = studentScreen(service);
+        System.out.println("Me email   " + result + "   " + email.emails.get(0));
+        check(result.equals("CONFIRMED")
+            && email.emails.equals(List.of("Email: Student1, Java Advanced")), "Email");
     }
 }
