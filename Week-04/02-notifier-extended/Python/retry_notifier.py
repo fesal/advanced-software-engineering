@@ -8,8 +8,11 @@ class RetryNotifier(Notifier):
         self.limit = 1 if config is None else config.max_retries
 
     def send(self, to, msg):
-        # TODO 2b: përgjithëso riprovimin duke përdorur self.limit.
-        try:
-            self.next.send(to, msg)
-        except TemporaryFailure:
-            self.next.send(to, msg)
+        for _ in range(self.limit):
+            try:
+                self.next.send(to, msg)
+                return
+            except TemporaryFailure:
+                continue
+
+        self.next.send(to, msg)

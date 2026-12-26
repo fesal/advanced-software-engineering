@@ -19,8 +19,17 @@ class BookingFacade:
     def reserve(self, r):
         if isinstance(r, str):
             r = Builder(r, self.course.title).email(r).email_enabled(True).build()
-        # TODO 4: kontrollo kursin, dublikatat, kapacitetin dhe pagesën.
+        if r.course != self.course.title:
+            raise ValueError("Kursi nuk njihet")
+        if self.repo.contains(r):
+            return "ALREADY_BOOKED"
+        if not self.course.available():
+            return "FULL"
+        if not self.payment.pay():
+            return "PAYMENT_DECLINED"
+
         self.repo.save(r)
+        self.course.take()
         return self.notify_student(r)
 
     def notify_student(self, r):

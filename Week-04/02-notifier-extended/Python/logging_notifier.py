@@ -7,5 +7,10 @@ class LoggingNotifier(Notifier):
         self.logs = []
 
     def send(self, to, msg):
-        # TODO 3: regjistro START dhe rezultatin, përcill gabimin.
-        self.next.send(to, msg)
+        self.logs.append("START")
+        try:
+            self.next.send(to, msg)
+        except Exception:
+            self.logs.append("FAILED")
+            raise
+        self.logs.append("SUCCESS")
