@@ -32,12 +32,15 @@ public class DIPPara {
     }
 
     public static void main(String[] args) {
-        ReservationService service = new ReservationService();
-        Course course = service.course;
-        Pricing pricing = service.pricing;
-        List<Reservation> rows = service.store.rows;
-        List<String> messages = service.notifier.messages;
-        List<Integer> charges = service.payment.charges;
+        Course course = new Course();
+        Pricing pricing = configure();
+        MemoryStore db = new MemoryStore();
+        Sms sms = new Sms();
+        Card card = new Card();
+        ReservationService service = new ReservationService(course, pricing, db, sms, card);
+        List<Reservation> rows = db.rows;
+        List<String> messages = sms.messages;
+        List<Integer> charges = card.charges;
 
         System.out.println("Java Advanced   100,00 €   1 vend i lirë");
         String first = studentScreen(service);
@@ -49,5 +52,34 @@ public class DIPPara {
         check(charges.equals(List.of(9000)), "Duhet vetëm një pagesë prej 90 €");
         check(rows.equals(List.of(new Reservation("Student1", "Java Advanced", 9000))), "Ruajtja");
         check(messages.equals(List.of("Student1, Java Advanced u konfirmua për 90,00 €")), "SMS");
+
+        Course fresh = new Course();
+        Pricing freshPricing = configure();
+        MemoryStore testDb = new MemoryStore();
+        EmailNotifier email = new EmailNotifier();
+        List<Integer> declinedAttempts = new ArrayList<>();
+        PaymentPort refusingPayment = cents -> {
+            declinedAttempts.add(cents);
+            return false;
+        };
+        ReservationService declined = new ReservationService(
+            fresh, freshPricing, testDb, email, refusingPayment);
+        String declinedResult = declined.reserve(Student1);
+        check(declinedAttempts.equals(List.of(9000)), "Refuzimi i një pagese të vlefshme");
+        check(declinedResult.equals("DECLINED"), "Statusi i pagesës së refuzuar");
+        check(fresh.seats == 1, "Vendi ruhet pas refuzimit");
+        check(testDb.count() == 0, "Nuk ruhet rezervim pas refuzimit");
+        check(email.messages.isEmpty(), "Nuk dërgohet njoftim pas refuzimit");
+        System.out.println("Pagesë e vlefshme 9000 centë e refuzuar: DECLINED, vendi ruhet.");
+
+        ReservationService retry = new ReservationService(
+            fresh, freshPricing, testDb, email, new Card());
+        check(retry.reserve(Student1).equals("CONFIRMED"), "Konfirmimi pas riprovimit");
+        check(fresh.seats == 0, "Vendi zihet pas riprovimit");
+        check(testDb.count() == 1, "Ruhet vetëm një rezervim pas riprovimit");
+        check(email.messages.size() == 1
+            && email.messages.get(0).contains("Student1")
+            && email.messages.get(0).contains("Java Advanced"), "Email-i i konfirmimit");
+        System.out.println("Riprovimi me kartë: CONFIRMED, një rezervim dhe një email.");
     }
 }
