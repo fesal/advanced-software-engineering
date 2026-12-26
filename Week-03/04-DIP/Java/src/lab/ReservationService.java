@@ -6,9 +6,15 @@ class ReservationService implements Booking, Administration {
     final Course course = new Course();
     final Seats seats = new Seats();
     final Pricing pricing = configure();
-    final MemoryStore store = new MemoryStore();
-    final Sms notifier = new Sms();
-    final Card payment = new Card();
+    final MemoryStore store;
+    final Sms notifier;
+    final PaymentPort payment;
+
+    ReservationService(PaymentPort payment, MemoryStore store, Sms notifier) {
+        this.payment = payment;
+        this.store = store;
+        this.notifier = notifier;
+    }
 
     public String reserve(Student s) {
         if (!seats.available(course)) return "FULL";
