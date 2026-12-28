@@ -18,7 +18,23 @@ public class Channels {
     }
 
     public String send(Reservation r) {
-        // TODO 6: trajto secilin kanal veçmas.
-        return "TODO";
+        int requested = 0;
+        int delivered = 0;
+
+        if (r.mail) {
+            requested++;
+            if (config.emailEnabled && attempt(email, r.email, r.course)) {
+                delivered++;
+            }
+        }
+        if (r.sms) {
+            requested++;
+            if (config.smsEnabled && attempt(sms, r.phone, r.course)) {
+                delivered++;
+            }
+        }
+
+        if (delivered == 0) return "SAVED_UNSENT";
+        return delivered == requested ? "CONFIRMED" : "PARTIAL";
     }
 }

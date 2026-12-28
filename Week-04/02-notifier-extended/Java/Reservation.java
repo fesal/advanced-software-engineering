@@ -26,7 +26,18 @@ public final class Reservation {
         private boolean blank(String s) { return s == null || s.isBlank(); }
 
         public Reservation build() {
-            // TODO 1: kontrollo të gjitha kushtet përpara krijimit.
+            if (blank(student) || blank(course)) {
+                throw new IllegalArgumentException("Student and course are required");
+            }
+            if (!mail && !sms) {
+                throw new IllegalArgumentException("At least one notification channel is required");
+            }
+            if (mail && blank(email)) {
+                throw new IllegalArgumentException("An email address is required");
+            }
+            if (sms && blank(phone)) {
+                throw new IllegalArgumentException("A phone number is required");
+            }
             return new Reservation(this);
         }
     }
